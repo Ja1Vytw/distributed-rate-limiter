@@ -1,0 +1,8 @@
+<article class="health-card" [attr.aria-labelledby]="'health-card-title-' + service().id">
+  <header class="health-card__header">
+    <h2 class="health-card__title" [id]="'health-card-title-' + service().id">{{ service().name }}</h2>
+    <app-health-status-badge [status]="service().status" />
+  </header>
+  <p class="health-card__detail">{{ service().detail }}</p>
+  <p class="health-card__redis">{{ redisLabel() }}</p>
+</article>

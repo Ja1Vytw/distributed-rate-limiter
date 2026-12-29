@@ -1,3 +1,12 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'overview' },
+  {
+    path: 'overview',
+    loadComponent: () =>
+      import('./pages/rate-limit-console/pages/overview-page/overview-page').then(
+        (module) => module.OverviewPage,
+      ),
+  },
+];

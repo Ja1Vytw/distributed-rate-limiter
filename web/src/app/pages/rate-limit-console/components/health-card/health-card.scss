@@ -1,0 +1,27 @@
+.health-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.health-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.health-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.health-card__detail,
+.health-card__redis {
+  margin: 0;
+  color: #3d4a57;
+}

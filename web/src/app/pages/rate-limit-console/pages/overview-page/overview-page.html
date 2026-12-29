@@ -1,0 +1,35 @@
+<section class="overview-page" aria-labelledby="overview-title">
+  <header class="overview-page__header">
+    <div>
+      <h1 id="overview-title">Visão geral</h1>
+      <p class="overview-page__lead">
+        Saúde do Gateway, da Admin API e do Demo Backend, consultada somente pelo Gateway.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="overview-page__refresh"
+      (click)="refresh()"
+      [disabled]="loading()"
+    >
+      Atualizar saúde
+    </button>
+  </header>
+
+  @if (loading()) {
+    <p class="overview-page__status" role="status">Carregando saúde dos serviços…</p>
+  }
+
+  @if (error(); as message) {
+    <p class="overview-page__error" role="alert">{{ message }}</p>
+  }
+
+  @if (overview(); as data) {
+    <div class="overview-page__grid">
+      @for (service of data.services; track service.id) {
+        <app-health-card [service]="service" />
+      }
+    </div>
+    <p class="overview-page__meta">Última atualização: {{ data.loadedAt }}</p>
+  }
+</section>

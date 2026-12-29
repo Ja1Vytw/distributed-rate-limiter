@@ -15,9 +15,23 @@ builder.Services.AddSingleton<IRateLimitMetrics>(provider =>
     new PrometheusRateLimitMetrics(provider.GetRequiredService<RedisRateLimitMetrics>()));
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders(
+                "X-RateLimit-Limit",
+                "X-RateLimit-Remaining",
+                "X-RateLimit-Reset",
+                "X-RateLimit-Fail-Open",
+                "Retry-After"));
+});
 
 var app = builder.Build();
 
+app.UseCors();
 app.UseHttpMetrics();
 app.MapGet("/health", (IRateLimitMetrics metrics) =>
 {
