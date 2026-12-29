@@ -1,0 +1,23 @@
+.simulator-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.simulator-page h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+}
+
+.simulator-page__lead {
+  margin: 0;
+  color: #3d4a57;
+}
+
+.simulator-page__error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.45rem;
+  background: #f8d7da;
+  color: #842029;
+}

@@ -1,0 +1,27 @@
+<form class="simulator-form" (ngSubmit)="submit()" novalidate>
+  <label class="simulator-form__field">
+    API key
+    <input formControlName="apiKey" name="apiKey" autocomplete="off" />
+  </label>
+
+  <label class="simulator-form__field">
+    Rota
+    <select formControlName="path" name="path">
+      <option value="/demo/ping">/demo/ping</option>
+      <option value="/demo/orders">/demo/orders</option>
+    </select>
+  </label>
+
+  <label class="simulator-form__field">
+    Quantidade de requisições
+    <input type="number" min="1" max="50" formControlName="count" name="count" />
+  </label>
+
+  @if (form.invalid && form.touched) {
+    <p class="simulator-form__error" role="alert">Informe API key, rota e uma quantidade entre 1 e 50.</p>
+  }
+
+  <button type="submit" class="simulator-form__submit" [disabled]="running()">
+    Disparar tráfego
+  </button>
+</form>

@@ -16,4 +16,11 @@ export const routes: Routes = [
         (module) => module.PoliciesPage,
       ),
   },
+  {
+    path: 'simulator',
+    loadComponent: () =>
+      import('./pages/rate-limit-console/pages/simulator-page/simulator-page').then(
+        (module) => module.SimulatorPage,
+      ),
+  },
 ];

@@ -1,0 +1,45 @@
+<section class="simulator-results" aria-labelledby="simulator-results-title">
+  <h2 id="simulator-results-title">Resultado do disparo</h2>
+  <dl class="simulator-results__totals">
+    <div>
+      <dt>Permitidas</dt>
+      <dd>{{ summary().allowed }}</dd>
+    </div>
+    <div>
+      <dt>Rejeitadas (429)</dt>
+      <dd>{{ summary().rejected }}</dd>
+    </div>
+    <div>
+      <dt>Fail-open</dt>
+      <dd>{{ summary().failOpen }}</dd>
+    </div>
+  </dl>
+
+  <div class="simulator-results__table">
+    <table>
+      <caption class="simulator-results__caption">Respostas recebidas</caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Status</th>
+          <th scope="col">Limite</th>
+          <th scope="col">Restante</th>
+          <th scope="col">Retry-After</th>
+          <th scope="col">Fail-open</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (attempt of summary().attempts; track attempt.index) {
+          <tr>
+            <th scope="row">{{ attempt.index }}</th>
+            <td>{{ attempt.status }}</td>
+            <td>{{ attempt.limit ?? '—' }}</td>
+            <td>{{ attempt.remaining ?? '—' }}</td>
+            <td>{{ attempt.retryAfter ?? '—' }}</td>
+            <td>{{ attempt.failOpen ? 'Sim' : 'Não' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

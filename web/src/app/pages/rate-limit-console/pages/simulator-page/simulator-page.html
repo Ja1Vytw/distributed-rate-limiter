@@ -1,0 +1,22 @@
+<section class="simulator-page" aria-labelledby="simulator-title">
+  <header>
+    <h1 id="simulator-title">Simulador de tráfego</h1>
+    <p class="simulator-page__lead">
+      Envia requisições ao Demo Backend pelo Gateway e mostra os headers de cota, o 429 e o fail-open.
+    </p>
+  </header>
+
+  <app-simulator-form [running]="running()" (start)="run($event)" />
+
+  @if (running()) {
+    <p role="status">Disparando requisições…</p>
+  }
+
+  @if (error(); as message) {
+    <p class="simulator-page__error" role="alert">{{ message }}</p>
+  }
+
+  @if (summary(); as data) {
+    <app-simulator-results [summary]="data" />
+  }
+</section>
