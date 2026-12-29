@@ -1,0 +1,39 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.nupkg
+project.lock.json
+artifacts/
+
+## Angular / Node
+web/node_modules/
+web/dist/
+web/.angular/
+web/coverage/
+npm-debug.log*
+
+## IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Env
+.env
+.env.*
+!.env.example
+
+## Logs
+*.log
+logs/
