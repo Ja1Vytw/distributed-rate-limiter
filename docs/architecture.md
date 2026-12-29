@@ -50,11 +50,12 @@ Fail-open is a product decision: a Redis outage must not take the business API d
 - Structured logs with correlation id
 - `/health` on Gateway, Admin.Api and DemoBackend
 - `/metrics` Prometheus endpoint on the Gateway
+- `GET /api/metrics/summary` served by the Gateway from the same decision counters
 - Angular console for health, policies, traffic simulation and metrics
 
 ## AWS mapping
 
-Local Redis maps to Amazon ElastiCache. Gateway metrics and alarms map to CloudWatch. The services can run on ECS/Fargate or App Runner. This repository documents that mapping; cloud deployment is out of the first delivery.
+Local Redis maps to Amazon ElastiCache. Gateway metrics and alarms map to CloudWatch. The services can run on ECS/Fargate or App Runner. The mapping is detailed in `docs/aws.md`. Cloud deployment is out of the first delivery.
 
 ## Local runtime
 

@@ -44,9 +44,15 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
 
     private void Increment(string key, ref long localCounter)
     {
+        if (!_multiplexer.IsConnected)
+        {
+            Interlocked.Increment(ref localCounter);
+            return;
+        }
+
         try
         {
-            _database.StringIncrement(key, flags: CommandFlags.FireAndForget);
+            _database.StringIncrement(key);
         }
         catch (RedisException)
         {

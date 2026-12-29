@@ -49,8 +49,12 @@ public sealed class PrometheusRateLimitMetrics : IRateLimitMetrics
 
     public RateLimitMetricsSnapshot Snapshot()
     {
-        var snapshot = _inner.Snapshot();
-        RedisAvailable.Set(snapshot.RedisAvailable ? 1 : 0);
-        return snapshot;
+        var redisAvailable = _inner.Snapshot().RedisAvailable;
+        RedisAvailable.Set(redisAvailable ? 1 : 0);
+        return new RateLimitMetricsSnapshot(
+            (long)Allowed.Value,
+            (long)Rejected.Value,
+            (long)FailOpen.Value,
+            redisAvailable);
     }
 }

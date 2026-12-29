@@ -40,11 +40,26 @@ app.MapGet("/health", (IRateLimitMetrics metrics) =>
     return Results.Ok(new HealthResponse(status, "gateway", snapshot.RedisAvailable));
 });
 app.MapMetrics();
+app.MapGet("/api/metrics/summary", (IRateLimitMetrics metrics) =>
+{
+    var snapshot = metrics.Snapshot();
+    return Results.Ok(new MetricsSummaryResponse(
+        snapshot.Allowed,
+        snapshot.Rejected,
+        snapshot.FailOpen,
+        snapshot.RedisAvailable));
+});
 app.UseMiddleware<RateLimitMiddleware>();
 app.MapReverseProxy();
 
 app.Run();
 
 internal sealed record HealthResponse(string Status, string Service, bool RedisAvailable);
+
+internal sealed record MetricsSummaryResponse(
+    long Allowed,
+    long Rejected,
+    long FailOpen,
+    bool RedisAvailable);
 
 public partial class Program;

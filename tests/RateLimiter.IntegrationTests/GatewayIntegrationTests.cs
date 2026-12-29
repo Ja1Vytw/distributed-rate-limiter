@@ -52,6 +52,24 @@ public sealed class GatewayIntegrationTests : IClassFixture<RateLimiterClusterFi
     }
 
     [Fact]
+    public async Task MetricsSummary_ReportsGatewayDecisions()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/demo/ping");
+        request.Headers.Add("X-Api-Key", "smoke");
+        var ping = await _fixture.GatewayClient.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, ping.StatusCode);
+
+        var summary = await _fixture.GatewayClient.GetFromJsonAsync<MetricsSummaryPayload>("/api/metrics/summary");
+
+        Assert.NotNull(summary);
+        if (!RedisProbe.IsAvailable())
+        {
+            Assert.False(summary.RedisAvailable);
+            Assert.True(summary.FailOpen > 0);
+        }
+    }
+
+    [Fact]
     public async Task AdminPolicies_AreReachableThroughGateway()
     {
         var response = await _fixture.GatewayClient.GetAsync("/api/policies");
@@ -97,4 +115,10 @@ public sealed class GatewayIntegrationTests : IClassFixture<RateLimiterClusterFi
     }
 
     private sealed record HealthPayload(string Status, string Service, bool RedisAvailable);
+
+    private sealed record MetricsSummaryPayload(
+        long Allowed,
+        long Rejected,
+        long FailOpen,
+        bool RedisAvailable);
 }
