@@ -18,6 +18,9 @@ public static class DependencyInjection
             var options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<RedisOptions>>().Value;
             var configurationOptions = ConfigurationOptions.Parse(options.ConnectionString);
             configurationOptions.AbortOnConnectFail = false;
+            configurationOptions.ConnectTimeout = 1000;
+            configurationOptions.SyncTimeout = 1000;
+            configurationOptions.AsyncTimeout = 1000;
             return ConnectionMultiplexer.Connect(configurationOptions);
         });
         services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();

@@ -60,10 +60,15 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
 
     private bool IsRedisAvailable()
     {
+        if (!_multiplexer.IsConnected)
+        {
+            return false;
+        }
+
         try
         {
             _database.Ping();
-            return _multiplexer.IsConnected;
+            return true;
         }
         catch (RedisException)
         {
@@ -77,6 +82,11 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
 
     private long ReadCounter(string key, long localCounter)
     {
+        if (!_multiplexer.IsConnected)
+        {
+            return Interlocked.Read(ref localCounter);
+        }
+
         try
         {
             var value = _database.StringGet(key);
