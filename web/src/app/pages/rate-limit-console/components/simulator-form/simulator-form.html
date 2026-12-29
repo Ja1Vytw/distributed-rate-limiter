@@ -1,4 +1,4 @@
-<form class="simulator-form" (ngSubmit)="submit()" novalidate>
+<form class="simulator-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <label class="simulator-form__field">
     API key
     <input formControlName="apiKey" name="apiKey" autocomplete="off" />

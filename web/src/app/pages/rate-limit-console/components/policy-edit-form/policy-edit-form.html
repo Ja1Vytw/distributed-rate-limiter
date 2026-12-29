@@ -1,4 +1,4 @@
-<form class="policy-edit-form" (ngSubmit)="submit()" novalidate>
+<form class="policy-edit-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <label class="policy-edit-form__field">
     Cliente
     <input formControlName="clientId" name="clientId" autocomplete="off" />
