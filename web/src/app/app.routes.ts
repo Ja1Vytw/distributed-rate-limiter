@@ -9,4 +9,11 @@ export const routes: Routes = [
         (module) => module.OverviewPage,
       ),
   },
+  {
+    path: 'policies',
+    loadComponent: () =>
+      import('./pages/rate-limit-console/pages/policies-page/policies-page').then(
+        (module) => module.PoliciesPage,
+      ),
+  },
 ];

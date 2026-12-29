@@ -1,0 +1,39 @@
+<form class="policy-edit-form" (ngSubmit)="submit()" novalidate>
+  <label class="policy-edit-form__field">
+    Cliente
+    <input formControlName="clientId" name="clientId" autocomplete="off" />
+  </label>
+
+  <label class="policy-edit-form__field">
+    Rota
+    <input formControlName="routePattern" name="routePattern" autocomplete="off" />
+  </label>
+
+  <label class="policy-edit-form__field">
+    Algoritmo
+    <select formControlName="algorithm" name="algorithm">
+      <option value="TokenBucket">Token Bucket</option>
+    </select>
+  </label>
+
+  <label class="policy-edit-form__field">
+    Limite
+    <input type="number" min="1" formControlName="limit" name="limit" />
+  </label>
+
+  <label class="policy-edit-form__field">
+    Janela em segundos
+    <input type="number" min="1" formControlName="windowSeconds" name="windowSeconds" />
+  </label>
+
+  @if (form.invalid && form.touched) {
+    <p class="policy-edit-form__error" role="alert">Preencha todos os campos com valores válidos.</p>
+  }
+
+  <div class="policy-edit-form__actions">
+    <button type="button" class="policy-edit-form__secondary" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="policy-edit-form__primary" [disabled]="saving()">
+      Salvar política
+    </button>
+  </div>
+</form>

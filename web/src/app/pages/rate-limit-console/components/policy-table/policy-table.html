@@ -1,0 +1,34 @@
+<div class="policy-table">
+  <table>
+    <caption class="policy-table__caption">Políticas cadastradas</caption>
+    <thead>
+      <tr>
+        <th scope="col">Id</th>
+        <th scope="col">Cliente</th>
+        <th scope="col">Rota</th>
+        <th scope="col">Algoritmo</th>
+        <th scope="col">Limite</th>
+        <th scope="col">Janela (s)</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (policy of policies(); track policy.id) {
+        <tr>
+          <th scope="row">{{ policy.id }}</th>
+          <td>{{ policy.clientId }}</td>
+          <td>{{ policy.routePattern }}</td>
+          <td>{{ policy.algorithm }}</td>
+          <td>{{ policy.limit }}</td>
+          <td>{{ policy.windowSeconds }}</td>
+          <td>
+            <button type="button" class="policy-table__edit" (click)="edit.emit(policy)">
+              Editar
+              <span class="visually-hidden">política {{ policy.id }}</span>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

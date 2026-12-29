@@ -1,0 +1,44 @@
+<section class="policies-page" aria-labelledby="policies-title">
+  <header class="policies-page__header">
+    <div>
+      <h1 id="policies-title">Políticas</h1>
+      <p class="policies-page__lead">
+        Consulte e atualize as cotas de cliente e rota armazenadas pelo Gateway.
+      </p>
+    </div>
+    <button type="button" class="policies-page__refresh" (click)="reload()" [disabled]="loading()">
+      Recarregar políticas
+    </button>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Carregando políticas…</p>
+  }
+
+  @if (error(); as message) {
+    <p class="policies-page__error" role="alert">{{ message }}</p>
+  }
+
+  @if (!loading() && policies().length === 0 && !error()) {
+    <p>Nenhuma política encontrada.</p>
+  }
+
+  @if (policies().length > 0) {
+    <app-policy-table [policies]="policies()" (edit)="openEditor($event)" />
+  }
+
+  <app-dialog-wrapper
+    title="Editar política"
+    [visible]="dialogOpen()"
+    (visibleChange)="onDialogVisibleChange($event)"
+  >
+    @if (selectedPolicy(); as policy) {
+      <app-policy-edit-form
+        [policy]="policy"
+        [saving]="saving()"
+        (save)="savePolicy($event)"
+        (cancel)="closeEditor()"
+      />
+    }
+  </app-dialog-wrapper>
+</section>
