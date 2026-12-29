@@ -1,0 +1,52 @@
+.metrics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.metrics-page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.metrics-page h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+}
+
+.metrics-page__lead {
+  margin: 0;
+  color: #3d4a57;
+}
+
+.metrics-page__refresh {
+  border: 1px solid #0b5cab;
+  background: #0b5cab;
+  color: #ffffff;
+  border-radius: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.metrics-page__refresh:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.metrics-page__error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.45rem;
+  background: #f8d7da;
+  color: #842029;
+}
+
+.metrics-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}

@@ -23,4 +23,11 @@ export const routes: Routes = [
         (module) => module.SimulatorPage,
       ),
   },
+  {
+    path: 'metrics',
+    loadComponent: () =>
+      import('./pages/rate-limit-console/pages/metrics-page/metrics-page').then(
+        (module) => module.MetricsPage,
+      ),
+  },
 ];

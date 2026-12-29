@@ -1,0 +1,46 @@
+<section class="metrics-page" aria-labelledby="metrics-title">
+  <header class="metrics-page__header">
+    <div>
+      <h1 id="metrics-title">Métricas</h1>
+      <p class="metrics-page__lead">
+        Totais de decisões do rate limiter e disponibilidade do Redis, lidos pelo Gateway.
+      </p>
+    </div>
+    <button type="button" class="metrics-page__refresh" (click)="reload()" [disabled]="loading()">
+      Atualizar métricas
+    </button>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Carregando métricas…</p>
+  }
+
+  @if (error(); as message) {
+    <p class="metrics-page__error" role="alert">{{ message }}</p>
+  }
+
+  @if (summary(); as data) {
+    <div class="metrics-page__grid">
+      <app-metrics-summary-card
+        label="Permitidas"
+        [value]="data.allowed.toString()"
+        hint="Requisições encaminhadas dentro da cota."
+      />
+      <app-metrics-summary-card
+        label="Rejeitadas"
+        [value]="data.rejected.toString()"
+        hint="Respostas HTTP 429 por estouro de cota."
+      />
+      <app-metrics-summary-card
+        label="Fail-open"
+        [value]="data.failOpen.toString()"
+        hint="Requisições liberadas porque o Redis estava indisponível."
+      />
+      <app-metrics-summary-card
+        label="Redis"
+        [value]="redisLabel(data)"
+        hint="Estado atual da conexão usada pelos contadores."
+      />
+    </div>
+  }
+</section>
