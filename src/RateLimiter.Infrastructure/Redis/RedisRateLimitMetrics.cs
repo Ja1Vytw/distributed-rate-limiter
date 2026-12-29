@@ -7,6 +7,9 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
 {
     private readonly IConnectionMultiplexer _multiplexer;
     private readonly IDatabase _database;
+    private long _localAllowed;
+    private long _localRejected;
+    private long _localFailOpen;
 
     public RedisRateLimitMetrics(IConnectionMultiplexer multiplexer)
     {
@@ -16,27 +19,43 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
 
     public void RecordAllowed(string clientId, string route)
     {
-        _database.StringIncrement(RedisKeys.MetricsAllowed, flags: CommandFlags.FireAndForget);
+        Increment(RedisKeys.MetricsAllowed, ref _localAllowed);
     }
 
     public void RecordRejected(string clientId, string route)
     {
-        _database.StringIncrement(RedisKeys.MetricsRejected, flags: CommandFlags.FireAndForget);
+        Increment(RedisKeys.MetricsRejected, ref _localRejected);
     }
 
     public void RecordFailOpen(string clientId, string route)
     {
-        _database.StringIncrement(RedisKeys.MetricsFailOpen, flags: CommandFlags.FireAndForget);
+        Increment(RedisKeys.MetricsFailOpen, ref _localFailOpen);
     }
 
     public RateLimitMetricsSnapshot Snapshot()
     {
         var redisAvailable = IsRedisAvailable();
         return new RateLimitMetricsSnapshot(
-            ReadCounter(RedisKeys.MetricsAllowed),
-            ReadCounter(RedisKeys.MetricsRejected),
-            ReadCounter(RedisKeys.MetricsFailOpen),
+            ReadCounter(RedisKeys.MetricsAllowed, _localAllowed),
+            ReadCounter(RedisKeys.MetricsRejected, _localRejected),
+            ReadCounter(RedisKeys.MetricsFailOpen, _localFailOpen),
             redisAvailable);
+    }
+
+    private void Increment(string key, ref long localCounter)
+    {
+        try
+        {
+            _database.StringIncrement(key, flags: CommandFlags.FireAndForget);
+        }
+        catch (RedisException)
+        {
+            Interlocked.Increment(ref localCounter);
+        }
+        catch (TimeoutException)
+        {
+            Interlocked.Increment(ref localCounter);
+        }
     }
 
     private bool IsRedisAvailable()
@@ -56,20 +75,21 @@ public sealed class RedisRateLimitMetrics : IRateLimitMetrics
         }
     }
 
-    private long ReadCounter(string key)
+    private long ReadCounter(string key, long localCounter)
     {
         try
         {
             var value = _database.StringGet(key);
-            return value.HasValue && long.TryParse(value.ToString(), out var parsed) ? parsed : 0;
+            var redisValue = value.HasValue && long.TryParse(value.ToString(), out var parsed) ? parsed : 0;
+            return redisValue + Interlocked.Read(ref localCounter);
         }
         catch (RedisException)
         {
-            return 0;
+            return Interlocked.Read(ref localCounter);
         }
         catch (RedisTimeoutException)
         {
-            return 0;
+            return Interlocked.Read(ref localCounter);
         }
     }
 }

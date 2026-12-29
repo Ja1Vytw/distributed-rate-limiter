@@ -16,21 +16,28 @@ public sealed class RedisRateLimitPolicyStore : IRateLimitPolicyStore
         _database = multiplexer.GetDatabase();
     }
 
-    public async Task<IReadOnlyList<RateLimitPolicy>> ListAsync(CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RateLimitPolicy>> ListAsync(CancellationToken cancellationToken)
     {
-        await EnsureSeededAsync(cancellationToken);
-        var entries = await _database.HashGetAllAsync(RedisKeys.Policies);
-        return entries
-            .Select(entry => Deserialize(entry.Value))
-            .OrderBy(policy => policy.Id, StringComparer.Ordinal)
-            .ToArray();
+        return ExecuteAsync(async () =>
+        {
+            await EnsureSeededAsync(cancellationToken);
+            var entries = await _database.HashGetAllAsync(RedisKeys.Policies);
+            IReadOnlyList<RateLimitPolicy> policies = entries
+                .Select(entry => Deserialize(entry.Value))
+                .OrderBy(policy => policy.Id, StringComparer.Ordinal)
+                .ToArray();
+            return policies;
+        });
     }
 
-    public async Task<RateLimitPolicy?> GetByIdAsync(string id, CancellationToken cancellationToken)
+    public Task<RateLimitPolicy?> GetByIdAsync(string id, CancellationToken cancellationToken)
     {
-        await EnsureSeededAsync(cancellationToken);
-        var value = await _database.HashGetAsync(RedisKeys.Policies, id);
-        return value.HasValue ? Deserialize(value) : null;
+        return ExecuteAsync(async () =>
+        {
+            await EnsureSeededAsync(cancellationToken);
+            var value = await _database.HashGetAsync(RedisKeys.Policies, id);
+            return value.HasValue ? Deserialize(value) : null;
+        });
     }
 
     public async Task<RateLimitPolicy?> ResolveAsync(string clientId, string route, CancellationToken cancellationToken)
@@ -40,11 +47,46 @@ public sealed class RedisRateLimitPolicyStore : IRateLimitPolicyStore
         return matches.FirstOrDefault(policy => policy.ClientId != "*") ?? matches.FirstOrDefault();
     }
 
-    public async Task UpsertAsync(RateLimitPolicy policy, CancellationToken cancellationToken)
+    public Task UpsertAsync(RateLimitPolicy policy, CancellationToken cancellationToken)
     {
-        await EnsureSeededAsync(cancellationToken);
-        var payload = JsonSerializer.Serialize(PolicyDocument.From(policy), SerializerOptions);
-        await _database.HashSetAsync(RedisKeys.Policies, policy.Id, payload);
+        return ExecuteAsync(async () =>
+        {
+            await EnsureSeededAsync(cancellationToken);
+            var payload = JsonSerializer.Serialize(PolicyDocument.From(policy), SerializerOptions);
+            await _database.HashSetAsync(RedisKeys.Policies, policy.Id, payload);
+        });
+    }
+
+    private static async Task<T> ExecuteAsync<T>(Func<Task<T>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (RedisException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
+        catch (TimeoutException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
+    }
+
+    private static async Task ExecuteAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (RedisException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
+        catch (TimeoutException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
     }
 
     private async Task EnsureSeededAsync(CancellationToken cancellationToken)

@@ -44,6 +44,11 @@ public sealed class RateLimitMiddleware(RequestDelegate next)
 
     private static void WriteRateLimitHeaders(HttpResponse response, RateLimitDecision decision)
     {
+        if (decision.FailOpen)
+        {
+            response.Headers["X-RateLimit-Fail-Open"] = "true";
+        }
+
         if (decision.Limit <= 0)
         {
             return;

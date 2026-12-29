@@ -43,4 +43,23 @@ public sealed class RateLimitEvaluatorTests
         Assert.True(decision.Allowed);
         Assert.Equal(0, decision.Limit);
     }
+
+    [Fact]
+    public async Task EvaluateAsync_FailOpensWhenPolicyStoreIsUnavailable()
+    {
+        var metrics = new InMemoryRateLimitMetrics();
+        var evaluator = new RateLimitEvaluator(
+            new UnavailableRateLimitPolicyStore(),
+            [new TokenBucketRateLimitAlgorithm(new InMemoryRateLimitStore())],
+            metrics);
+
+        var decision = await evaluator.EvaluateAsync(
+            ClientIdentity.From("demo", null),
+            "/demo/ping",
+            CancellationToken.None);
+
+        Assert.True(decision.Allowed);
+        Assert.True(decision.FailOpen);
+        Assert.Equal(1, metrics.FailOpen);
+    }
 }

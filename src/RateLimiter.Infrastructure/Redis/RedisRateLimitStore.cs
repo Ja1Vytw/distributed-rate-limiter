@@ -23,28 +23,39 @@ public sealed class RedisRateLimitStore : IRateLimitStore
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var key = RedisKeys.TokenBucket(policy.Id, client.Value);
-        var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var result = (RedisResult[]?)await _database.ScriptEvaluateAsync(
-            _script.OriginalScript,
-            [key],
-            [
-                policy.Limit,
-                policy.RefillRatePerSecond.ToString(CultureInfo.InvariantCulture),
-                nowMs
-            ]);
-
-        if (result is null || result.Length < 5)
+        try
         {
-            throw new InvalidOperationException("Token bucket script returned an unexpected payload.");
+            var key = RedisKeys.TokenBucket(policy.Id, client.Value);
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var result = (RedisResult[]?)await _database.ScriptEvaluateAsync(
+                _script.OriginalScript,
+                [key],
+                [
+                    policy.Limit,
+                    policy.RefillRatePerSecond.ToString(CultureInfo.InvariantCulture),
+                    nowMs
+                ]);
+
+            if (result is null || result.Length < 5)
+            {
+                throw new InvalidOperationException("Token bucket script returned an unexpected payload.");
+            }
+
+            var allowed = (int)result[0] == 1;
+            var remaining = (int)result[1];
+            var retryAfterSeconds = (int)result[2];
+            var resetUnixSeconds = (long)result[3];
+            var limit = (int)result[4];
+
+            return new RateLimitDecision(allowed, limit, remaining, retryAfterSeconds, resetUnixSeconds, false);
         }
-
-        var allowed = (int)result[0] == 1;
-        var remaining = (int)result[1];
-        var retryAfterSeconds = (int)result[2];
-        var resetUnixSeconds = (long)result[3];
-        var limit = (int)result[4];
-
-        return new RateLimitDecision(allowed, limit, remaining, retryAfterSeconds, resetUnixSeconds, false);
+        catch (RedisException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
+        catch (TimeoutException exception)
+        {
+            throw new RateLimitUnavailableException("Redis is unavailable.", exception);
+        }
     }
 }
